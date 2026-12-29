@@ -30,6 +30,20 @@ DATABASES = {
         100 101 102 103 104 105 106 107 108 109 111 112 113 114 115 116
         117 118 119 121 122 123 124 200 201 202 203 205 207 208 209 210
         212 213 214 215 217 219 220 221 222 223 228 230 231 232 233 234"""),
+    "shdb-af": ("1.0.1", 200, "qrs", "atr", """
+        001 002 003 004 005 006 007 008 009 010 011 012 013 014 015 017 018 019
+        020 021 022 023 024 025 026 027 028 029 031 032 033 034 035 036 037 038
+        039 040 041 042 043 045 046 047 048 049 050 051 052 054 055 056 062 064
+        065 070 071 073 077 084 086 102 103 105 106 107 108 109 110 111 112 113
+        114 115 116 117 118 122 124 125 126 127 128 129 130 131 132 133 134 135
+        136 137 138 139 140 141 142 143"""),
+    "nsr2db": ("1.0.0", 128, "ecg", None, """
+        nsr001 nsr002 nsr003 nsr004 nsr005 nsr006 nsr007 nsr008 nsr009 nsr010
+        nsr011 nsr012 nsr013 nsr014 nsr015 nsr016 nsr017 nsr018 nsr019 nsr020
+        nsr021 nsr022 nsr023 nsr024 nsr025 nsr026 nsr027 nsr028 nsr029 nsr030
+        nsr031 nsr032 nsr033 nsr034 nsr035 nsr036 nsr037 nsr038 nsr039 nsr040
+        nsr041 nsr042 nsr043 nsr044 nsr045 nsr046 nsr047 nsr048 nsr049 nsr050
+        nsr051 nsr052 nsr053 nsr054"""),
 }
 DEVELOPMENT = ("ltafdb", "afdb", "nsrdb", "mitdb")
 BEAT_CODES = [*range(1, 14), 25, 34, 35, 38, 41]
@@ -82,7 +96,9 @@ def evaluate(name, code):
         rr, af = windows(ROOT / "data" / name / rec, hz, beats, rhythm)
         for r, label in zip(rr, af):
             scope = {"r": r}
-            exec(code, scope)
+            # Duplicate detections in shdb-af give a few intervals of zero.
+            with np.errstate(divide="ignore", invalid="ignore"):
+                exec(code, scope)
             counts[int(label), int(bool(scope["p"]))] += 1
     (tn, fp), (fn, tp) = counts
     sensitivity = tp / (tp + fn) if tp + fn else np.nan
