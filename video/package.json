@@ -1,0 +1,13 @@
+{
+	"name": "tiny-afib-video",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"render": "node render.mjs ../docs/tiny-afib.mp4"
+	},
+	"dependencies": {
+		"@fontsource/ibm-plex-mono": "5.2.7",
+		"katex": "0.16.22",
+		"playwright-core": "1.56.1"
+	}
+}
